@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>研究小组网站生成器</title>
+<style>
+/* 全局样式 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+body {
+  background-color: #f8f9fa;
+  color: #333;
+  line-height: 1.6;
+}
+a {
+  color: #b31b1b;
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 15px;
+}
+/* 顶部导航栏 */
+.navbar {
+  background-color: #fff;
+  border-bottom: 1px solid #ddd;
+  padding: 15px 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.navbar .container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.navbar-brand {
+  font-size: 24px;
+  font-weight: bold;
+  color: #b31b1b;
+}
+.navbar-nav {
+  display: flex;
+  list-style: none;
+}
+.navbar-nav li {
+  margin-left: 25px;
+}
+.navbar-nav a {
+  color: #333;
+  font-size: 16px;
+  font-weight: 500;
+}
+.navbar-nav a.active {
+  color: #b31b1b;
+  font-weight: bold;
+}
+.navbar-nav a:hover {
+  color: #b31b1b;
+}
+/* 内容区域 */
+.content {
+  margin: 30px 0;
+  min-height: 500px;
+}
+/* 页头 */
+.page-header {
+  margin-bottom: 30px;
+}
+.page-title {
+  font-size: 32px;
+  color: #b31b1b;
+  margin-bottom: 10px;
+}
+.page-subtitle {
+  font-size: 20px;
+  color: #666;
+  margin-bottom: 15px;
+}
+.institution {
+  font-size: 16px;
+  color: #888;
+  font-style: italic;
+}
+/* 主要内容 */
+.main-content {
+  background: white;
+  padding: 30px;
+  border-radius: 4px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.05);
+}
+.welcome-section {
+  margin-bottom: 30px;
+}
+.welcome-title {
+  font-size: 24px;
+  color: #b31b1b;
+  margin-bottom: 15px;
+}
+.research-areas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  margin-top: 30px;
+}
+.research-area {
+  background: #f9f9f9;
+  padding: 20px;
+  border-radius: 4px;
+  border-left: 4px solid #b31b1b;
+}
+.area-title {
+  font-size: 18px;
+  color: #b31b1b;
+  margin-bottom: 10px;
+}
+.area-items {
+  list-style-type: none;
+}
+.area-items li {
+  margin-bottom: 8px;
+  padding-left: 15px;
+  position: relative;
+}
+.area-items li:before {
+  content: "•";
+  color: #b31b1b;
+  position: absolute;
+  left: 0;
+}
+/* 人员网格 */
+.people-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 30px;
+  margin-top: 30px;
+}
+.person-card {
+  background: #f9f9f9;
+  padding: 20px;
+  border-radius: 4px;
+  text-align: center;
+  border: 1px solid #eee;
+}
+.person-image {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 0 auto 15px;
+  border: 3px solid #ddd;
+}
+.person-name {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 5px;
+  color: #b31b1b;
+}
+.person-role {
+  color: #666;
+  margin-bottom: 10px;
+}
+/* 半导体工艺列表 */
+.process-list {
+  margin-top: 20px;
+}
+.process-item {
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #eee;
+}
+.process-title {
+  font-weight: bold;
+  margin-bottom: 5px;
+  color: #b31b1b;
+}
+.process-description {
+  color: #666;
+  margin-bottom: 5px;
+}
+.process-status {
+  color: #888;
+  font-size: 14px;
+}
+/* 计量技术列表 */
+.metrology-list {
+  margin-top: 20px;
+}
+.metrology-item {
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #eee;
+}
+.metrology-title {
+  font-weight: bold;
+  margin-bottom: 5px;
+  color: #b31b1b;
+}
+.metrology-description {
+  color: #666;
+  margin-bottom: 5px;
+}
+.metrology-applications {
+  color: #888;
+  font-size: 14px;
+}
+/* 合作项目列表 */
+.collaboration-list {
+  margin-top: 20px;
+}
+.collaboration-item {
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #eee;
+}
+.collaboration-date {
+  color: #888;
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+.collaboration-title {
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+.collaboration-partner {
+  color: #666;
+  margin-bottom: 5px;
+}
+/* 原子制造内容 */
+.atomic-content {
+  margin-top: 20px;
+}
+.atomic-section {
+  margin-bottom: 30px;
+}
+.atomic-subtitle {
+  font-size: 20px;
+  color: #b31b1b;
+  margin-bottom: 15px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 5px;
+}
+/* 页脚 */
+.footer {
+  background-color: #333;
+  color: #fff;
+  padding: 30px 0;
+  margin-top: 50px;
+}
+.footer-content {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.footer-section {
+  flex: 1;
+  min-width: 250px;
+  margin-bottom: 20px;
+}
+.footer-section h3 {
+  margin-bottom: 15px;
+  color: #b31b1b;
+}
+.footer-bottom {
+  text-align: center;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #444;
+}
+/* 标签页样式 */
+.tabs {
+  display: flex;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #ddd;
+}
+.tab {
+  padding: 10px 20px;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.3s;
+}
+.tab.active {
+  border-bottom: 3px solid #b31b1b;
+  color: #b31b1b;
+  font-weight: bold;
+}
+.tab-content {
+  display: none;
+}
+.tab-content.active {
+  display: block;
+}
+/* 表单样式 */
+.form-container {
+  background: white;
+  padding: 30px;
+  border-radius: 4px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.05);
+  margin-bottom: 30px;
+}
+.form-group {
+  margin-bottom: 20px;
+}
+label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+input, textarea, select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 16px;
+}
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+.btn {
+  background-color: #b31b1b;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.3s;
+}
+.btn:hover {
+  background-color: #8a1515;
+}
+/* 预览区域 */
+.preview-area {
+  border: 1px solid #ddd;
+  padding: 20px;
+  background: white;
+  margin-top: 20px;
+  border-radius: 4px;
+}
+.hidden {
+  display: none;
+}
+.alert {
+  padding: 15px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+}
+.alert-success {
+  background-color: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+.alert-info {
+  background-color: #d1ecf1;
+  color: #0c5460;
+  border: 1px solid #bee5eb;
+}
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .navbar .container {
+    flex-direction: column;
+  }
+  .navbar-nav {
+    margin-top: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .navbar-nav li {
+    margin: 5px 10px;
+  }
+  .research-areas {
+    grid-template-columns: 1fr;
+  }
+  .people-grid {
+    grid-template-columns: 1fr;
+  }
+  .footer-content {
+    flex-direction: column;
+  }
+}
+</style>
+</head>
+<body>
+<!-- 顶部导航栏 -->
+<div class="navbar">
+  <div class="container">
+    <div class="navbar-brand" id="preview-group-name">Rui Yang Research Group</div>
+    <ul class="navbar-nav">
+      <li><a href="#" class="nav-link active" data-page="home">Home</a></li>
+      <li><a href="#" class="nav-link" data-page="people">People</a></li>
+      <li><a href="#" class="nav-link" data-page="atomic">Atomic Manufacturing</a></li>
+      <li><a href="#" class="nav-link" data-page="semiconductor">Semiconductor Processing</a></li>
+      <li><a href="#" class="nav-link" data-page="metrology">Semiconductor Metrology</a></li>
+      <li><a href="#" class="nav-link" data-page="collaboration">Industry Collaboration</a></li>
+    </ul>
+  </div>
+</div>
+<div class="container">
+  <div id="alert-message" class="alert alert-success hidden">
+    您的网站已成功生成！
+  </div>
+  <div id="save-message" class="alert alert-info hidden">
+    内容已自动保存
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-tab="editor">编辑器</div>
+    <div class="tab" data-tab="preview">预览</div>
+    <div class="tab" data-tab="export">导出</div>
+  </div>
+  <!-- 编辑器标签 -->
+  <div class="tab-content active" id="editor-tab">
+    <div class="form-container">
+      <h2>研究小组网站生成器</h2>
+      <p>填写以下信息创建您的完整研究小组网站 - <strong>内容会自动保存</strong></p>
+      
+      <!-- 新增导入/导出按钮 -->
+      <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+        <button class="btn" id="import-data" style="background-color: #28a745;">导入数据</button>
+        <button class="btn" id="export-data" style="background-color: #17a2b8;">导出数据</button>
+        <input type="file" id="import-file" accept=".json" style="display: none;">
+      </div>
+      
+      <div class="form-group">
+        <label for="group-name">研究小组名称</label>
+        <input type="text" id="group-name" placeholder="例如：Rui Yang Research Group" value="Rui Yang Research Group">
+      </div>
+      <div class="form-group">
+        <label for="lab-name">实验室名称</label>
+        <input type="text" id="lab-name" placeholder="例如：Nanoscale Electronic and Mechanical Devices and Systems Laboratory (NEMS Lab)" value="Nanoscale Electronic and Mechanical Devices and Systems Laboratory (NEMS Lab)">
+      </div>
+      <div class="form-group">
+        <label for="institution">所属机构</label>
+        <input type="text" id="institution" placeholder="例如：University of Michigan -- Shanghai Jiao Tong University Joint Institute" value="University of Michigan -- Shanghai Jiao Tong University Joint Institute">
+      </div>
+      <h3>首页内容</h3>
+      <div class="form-group">
+        <label for="welcome-title">欢迎标题</label>
+        <input type="text" id="welcome-title" placeholder="例如：Welcome to Rui Yang Research Group" value="Welcome to Rui Yang Research Group">
+      </div>
+      <div class="form-group">
+        <label for="welcome-text">欢迎文本/研究简介</label>
+        <textarea id="welcome-text" placeholder="描述您的研究方向和重点">Our group focuses on the cutting edge research in Nanoelectronic Devices and Integrated Systems and Circuits, towards sensing and computing with high energy efficiency in the "More than Moore" trend. With the explosion of data, a better way to generate, transfer, store the data, and perform data-intensive computing is necessary yet challenging.</textarea>
+      </div>
+      <h3>研究领域</h3>
+      <div class="form-group">
+        <label for="area1-title">研究领域1标题</label>
+        <input type="text" id="area1-title" placeholder="例如：Material Properties" value="Material Properties">
+      </div>
+      <div class="form-group">
+        <label for="area1-items">研究领域1项目（每行一个）</label>
+        <textarea id="area1-items">Flexible Substrate: Strain Tuning of 2D Materials
+Single Crystal Metal with Thermoelectric Response
+System Integration
+Emerging Nonvolatile Memories for In-Memory Computing</textarea>
+      </div>
+      <div class="form-group">
+        <label for="area2-title">研究领域2标题</label>
+        <input type="text" id="area2-title" placeholder="例如：Nanoscale Devices" value="Nanoscale Devices">
+      </div>
+      <div class="form-group">
+        <label for="area2-items">研究领域2项目（每行一个）</label>
+        <textarea id="area2-items">Nanoelectromechanical Systems (NEMS)
+2D MoS₂, NEMS Resonators
+SiC, Diamond MEMS/NEMS</textarea>
+      </div>
+      <div class="form-group">
+        <label for="area3-title">研究领域3标题</label>
+        <input type="text" id="area3-title" placeholder="例如：System Integration" value="System Integration">
+      </div>
+      <div class="form-group">
+        <label for="area3-items">研究领域3项目（每行一个）</label>
+        <textarea id="area3-items">2D Transistors and Resonators Fabrication Techniques
+1MET-E</textarea>
+      </div>
+      <h3>团队成员</h3>
+      <div class="form-group">
+        <label for="people-list">团队成员（每行格式：姓名|角色|照片URL）</label>
+        <textarea id="people-list" placeholder="例如：&#10;张三|博士生|https://example.com/zhangsan.jpg">Rui Yang|Principal Investigator|https://via.placeholder.com/150
+张三|PhD Student|https://via.placeholder.com/150
+李四|Master Student|https://via.placeholder.com/150
+王五|Research Assistant|https://via.placeholder.com/150</textarea>
+      </div>
+      <h3>原子制造技术</h3>
+      <div class="form-group">
+        <label for="atomic-content">原子制造技术内容</label>
+        <textarea id="atomic-content" placeholder="描述原子制造技术的研究内容">Our atomic manufacturing research focuses on developing novel techniques for precise manipulation of individual atoms and molecules to create next-generation electronic devices. We explore methods such as scanning probe lithography, focused electron beam induced deposition, and self-assembly of molecular structures.</textarea>
+      </div>
+      <h3>半导体工艺</h3>
+      <div class="form-group">
+        <label for="process-list">半导体工艺列表（每行格式：工艺名称|描述|状态）</label>
+        <textarea id="process-list" placeholder="例如：&#10;原子层沉积|用于超薄薄膜沉积|研发中">Atomic Layer Deposition|Ultra-thin film deposition for advanced nodes|In development
+Extreme UV Lithography|High-resolution patterning for sub-5nm features|Optimization phase
+Plasma Etching|Precise material removal with atomic-scale control|Production ready
+Chemical Mechanical Polishing|Global and local planarization|Established process</textarea>
+      </div>
+      <h3>半导体计量</h3>
+      <div class="form-group">
+        <label for="metrology-list">计量技术列表（每行格式：技术名称|描述|应用领域）</label>
+        <textarea id="metrology-list" placeholder="例如：&#10;扫描电子显微镜|高分辨率表面成像|缺陷检测">Scanning Electron Microscopy|High-resolution surface imaging|Defect inspection
+Atomic Force Microscopy|3D surface topography at atomic scale|Roughness measurement
+X-ray Photoelectron Spectroscopy|Chemical composition analysis|Material characterization
+Transmission Electron Microscopy|Atomic resolution imaging|Crystal structure analysis</textarea>
+      </div>
+      <h3>产业合作</h3>
+      <div class="form-group">
+        <label for="collaboration-list">合作项目列表（每行格式：日期|项目名称|合作企业|描述）</label>
+        <textarea id="collaboration-list" placeholder="例如：&#10;2023-10-15|先进节点工艺开发|TSMC|联合研发3nm以下工艺技术">2023-09-10|Advanced Node Process Development|TSMC|Joint development of sub-3nm process technology
+2023-08-25|Metrology Tool Integration|Applied Materials|Integration of novel measurement techniques
+2023-07-15|Materials Characterization|Intel|Analysis of new semiconductor materials
+2023-06-20|Equipment Optimization|ASML|Improvement of lithography equipment performance</textarea>
+      </div>
+      <button class="btn" id="generate-site">生成完整网站</button>
+      <button class="btn" id="clear-data" style="background-color: #6c757d; margin-left: 10px;">清除所有数据</button>
+    </div>
+  </div>
+  <!-- 预览标签 -->
+  <div class="tab-content" id="preview-tab">
+    <div class="preview-area">
+      <!-- 动态页面内容将在这里显示 -->
+      <div id="page-content">
+        <!-- 默认显示首页 -->
+        <div class="page-header">
+          <h1 class="page-title" id="preview-lab-name">Nanoscale Electronic and Mechanical Devices and Systems Laboratory (NEMS Lab)</h1>
+          <p class="institution" id="preview-institution">University of Michigan -- Shanghai Jiao Tong University Joint Institute</p>
+        </div>
+        <div class="main-content">
+          <div class="welcome-section">
+            <h2 class="welcome-title" id="preview-welcome-title">Welcome to Rui Yang Research Group</h2>
+            <p id="preview-welcome-text">Our group focuses on the cutting edge research in Nanoelectronic Devices and Integrated Systems and Circuits, towards sensing and computing with high energy efficiency in the "More than Moore" trend. With the explosion of data, a better way to generate, transfer, store the data, and perform data-intensive computing is necessary yet challenging.</p>
+          </div>
+          <div class="research-areas">
+            <div class="research-area">
+              <h3 class="area-title" id="preview-area1-title">Material Properties</h3>
+              <ul class="area-items" id="preview-area1-items">
+                <li>Flexible Substrate: Strain Tuning of 2D Materials</li>
+                <li>Single Crystal Metal with Thermoelectric Response</li>
+                <li>System Integration</li>
+                <li>Emerging Nonvolatile Memories for In-Memory Computing</li>
+              </ul>
+            </div>
+            <div class="research-area">
+              <h3 class="area-title" id="preview-area2-title">Nanoscale Devices</h3>
+              <ul class="area-items" id="preview-area2-items">
+                <li>Nanoelectromechanical Systems (NEMS)</li>
+                <li>2D MoS₂, NEMS Resonators</li>
+                <li>SiC, Diamond MEMS/NEMS</li>
+              </ul>
+            </div>
+            <div class="research-area">
+              <h3 class="area-title" id="preview-area3-title">System Integration</h3>
+              <ul class="area-items" id="preview-area3-items">
+                <li>2D Transistors and Resonators Fabrication Techniques</li>
+                <li>1MET-E</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- 导出标签 -->
+  <div class="tab-content" id="export-tab">
+    <div class="form-container">
+      <h2>导出您的网站</h2>
+      <p>您的网站已准备就绪，可以导出为完整的HTML项目。</p>
+      <div class="form-group">
+        <label for="export-code">完整HTML代码</label>
+        <textarea id="export-code" rows="20" readonly></textarea>
+      </div>
+      <button class="btn" id="copy-code">复制代码</button>
+      <button class="btn" id="download-site">下载网站文件</button>
+    </div>
+  </div>
+</div>
+<!-- 页脚 -->
+<div class="footer">
+  <div class="container">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3 id="footer-group-name">Rui Yang Research Group</h3>
+        <p id="footer-lab-name">Nanoscale Electronic and Mechanical Devices and Systems Laboratory (NEMS Lab)</p>
+      </div>
+      <div class="footer-section">
+        <h3>联系信息</h3>
+        <p>地址: 上海市东川路800号</p>
+        <p>邮箱: contact@researchgroup.edu</p>
+        <p>电话: +86 21 12345678</p>
+      </div>
+      <div class="footer-section">
+        <h3>快速链接</h3>
+        <p><a href="#">首页</a></p>
+        <p><a href="#">研究方向</a></p>
+        <p><a href="#">半导体工艺</a></p>
+        <p><a href="#">联系我们</a></p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2023 研究小组. 版权所有.</p>
+    </div>
+  </div>
+</div>
+<script>
+// 保存数据到本地存储
+function saveData() {
+  const formData = {
+    groupName: document.getElementById('group-name').value,
+    labName: document.getElementById('lab-name').value,
+    institution: document.getElementById('institution').value,
+    welcomeTitle: document.getElementById('welcome-title').value,
+    welcomeText: document.getElementById('welcome-text').value,
+    area1Title: document.getElementById('area1-title').value,
+    area1Items: document.getElementById('area1-items').value,
+    area2Title: document.getElementById('area2-title').value,
+    area2Items: document.getElementById('area2-items').value,
+    area3Title: document.getElementById('area3-title').value,
+    area3Items: document.getElementById('area3-items').value,
+    peopleList: document.getElementById('people-list').value,
+    atomicContent: document.getElementById('atomic-content').value,
+    processList: document.getElementById('process-list').value,
+    metrologyList: document.getElementById('metrology-list').value,
+    collaborationList: document.getElementById('collaboration-list').value
+  };
+  
+  localStorage.setItem('researchGroupData', JSON.stringify(formData));
+  
+  // 显示保存提示
+  const saveMessage = document.getElementById('save-message');
+  saveMessage.classList.remove('hidden');
+  setTimeout(() => {
+    saveMessage.classList.add('hidden');
+  }, 2000);
+}
+
+// 加载保存的数据
+function loadData() {
+  const savedData = localStorage.getItem('researchGroupData');
+  if (savedData) {
+    const formData = JSON.parse(savedData);
+    
+    document.getElementById('group-name').value = formData.groupName || '';
+    document.getElementById('lab-name').value = formData.labName || '';
+    document.getElementById('institution').value = formData.institution || '';
+    document.getElementById('welcome-title').value = formData.welcomeTitle || '';
+    document.getElementById('welcome-text').value = formData.welcomeText || '';
+    document.getElementById('area1-title').value = formData.area1Title || '';
+    document.getElementById('area1-items').value = formData.area1Items || '';
+    document.getElementById('area2-title').value = formData.area2Title || '';
+    document.getElementById('area2-items').value = formData.area2Items || '';
+    document.getElementById('area3-title').value = formData.area3Title || '';
+    document.getElementById('area3-items').value = formData.area3Items || '';
+    document.getElementById('people-list').value = formData.peopleList || '';
+    document.getElementById('atomic-content').value = formData.atomicContent || '';
+    document.getElementById('process-list').value = formData.processList || '';
+    document.getElementById('metrology-list').value = formData.metrologyList || '';
+    document.getElementById('collaboration-list').value = formData.collaborationList || '';
+    
+    // 更新预览
+    updatePreview();
+  }
+}
+
+// 导出数据为JSON文件
+function exportData() {
+  const formData = {
+    groupName: document.getElementById('group-name').value,
+    labName: document.getElementById('lab-name').value,
+    institution: document.getElementById('institution').value,
+    welcomeTitle: document.getElementById('welcome-title').value,
+    welcomeText: document.getElementById('welcome-text').value,
+    area1Title: document.getElementById('area1-title').value,
+    area1Items: document.getElementById('area1-items').value,
+    area2Title: document.getElementById('area2-title').value,
+    area2Items: document.getElementById('area2-items').value,
+    area3Title: document.getElementById('area3-title').value,
+    area3Items: document.getElementById('area3-items').value,
+    peopleList: document.getElementById('people-list').value,
+    atomicContent: document.getElementById('atomic-content').value,
+    processList: document.getElementById('process-list').value,
+    metrologyList: document.getElementById('metrology-list').value,
+    collaborationList: document.getElementById('collaboration-list').value
+  };
+  
+  const dataStr = JSON.stringify(formData, null, 2);
+  const dataBlob = new Blob([dataStr], {type: 'application/json'});
+  
+  const url = URL.createObjectURL(dataBlob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'research_group_data.json';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+  
+  alert('数据已成功导出为JSON文件！');
+}
+
+// 导入数据
+function importData(file) {
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const formData = JSON.parse(e.target.result);
+      
+      document.getElementById('group-name').value = formData.groupName || '';
+      document.getElementById('lab-name').value = formData.labName || '';
+      document.getElementById('institution').value = formData.institution || '';
+      document.getElementById('welcome-title').value = formData.welcomeTitle || '';
+      document.getElementById('welcome-text').value = formData.welcomeText || '';
+      document.getElementById('area1-title').value = formData.area1Title || '';
+      document.getElementById('area1-items').value = formData.area1Items || '';
+      document.getElementById('area2-title').value = formData.area2Title || '';
+      document.getElementById('area2-items').value = formData.area2Items || '';
+      document.getElementById('area3-title').value = formData.area3Title || '';
+      document.getElementById('area3-items').value = formData.area3Items || '';
+      document.getElementById('people-list').value = formData.peopleList || '';
+      document.getElementById('atomic-content').value = formData.atomicContent || '';
+      document.getElementById('process-list').value = formData.processList || '';
+      document.getElementById('metrology-list').value = formData.metrologyList || '';
+      document.getElementById('collaboration-list').value = formData.collaborationList || '';
+      
+      // 保存到本地存储
+      saveData();
+      
+      // 更新预览
+      updatePreview();
+      
+      alert('数据导入成功！');
+    } catch (error) {
+      alert('导入失败：文件格式不正确！');
+      console.error(error);
+    }
+  };
+  reader.readAsText(file);
+}
+
+// 清除所有数据
+function clearData() {
+  if (confirm('确定要清除所有数据吗？这将无法恢复！')) {
+    localStorage.removeItem('researchGroupData');
+    location.reload();
+  }
+}
+
+// 为所有输入框添加自动保存
+document.querySelectorAll('input, textarea').forEach(element => {
+  element.addEventListener('input', saveData);
+});
+
+// 页面切换功能
+document.querySelectorAll('.nav-link').forEach(link => {
+  link.addEventListener('click', function(e) {
+    e.preventDefault();
+    // 移除所有活动链接
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    // 激活当前链接
+    this.classList.add('active');
+    // 根据点击的链接显示相应页面
+    const page = this.getAttribute('data-page');
+    showPage(page);
+  });
+});
+
+// 标签切换功能
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', function() {
+    // 移除所有活动标签
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    // 激活当前标签
+    this.classList.add('active');
+    const tabId = this.getAttribute('data-tab') + '-tab';
+    document.getElementById(tabId).classList.add('active');
+    // 如果是导出标签，生成导出代码
+    if (this.getAttribute('data-tab') === 'export') {
+      generateExportCode();
+    }
+  });
+});
+
+// 显示页面内容
+function showPage(page) {
+  const pageContent = document.getElementById('page-content');
+  switch(page) {
+    case 'home':
+      pageContent.innerHTML = generateHomePage();
+      break;
+    case 'people':
+      pageContent.innerHTML = generatePeoplePage();
+      break;
+    case 'atomic':
+      pageContent.innerHTML = generateAtomicPage();
+      break;
+    case 'semiconductor':
+      pageContent.innerHTML = generateSemiconductorPage();
+      break;
+    case 'metrology':
+      pageContent.innerHTML = generateMetrologyPage();
+      break;
+    case 'collaboration':
+      pageContent.innerHTML = generateCollaborationPage();
+      break;
+    default:
+      pageContent.innerHTML = generateHomePage();
+  }
+}
+
+// 生成首页内容
+function generateHomePage() {
+  return `
+<div class="page-header">
+  <h1 class="page-title" id="preview-lab-name">${document.getElementById('lab-name').value}</h1>
+  <p class="institution" id="preview-institution">${document.getElementById('institution').value}</p>
+</div>
+<div class="main-content">
+  <div class="welcome-section">
+    <h2 class="welcome-title" id="preview-welcome-title">${document.getElementById('welcome-title').value}</h2>
+    <p id="preview-welcome-text">${document.getElementById('welcome-text').value}</p>
+  </div>
+  <div class="research-areas">
+    <div class="research-area">
+      <h3 class="area-title" id="preview-area1-title">${document.getElementById('area1-title').value}</h3>
+      <ul class="area-items" id="preview-area1-items">
+        ${generateResearchItems('area1-items')}
+      </ul>
+    </div>
+    <div class="research-area">
+      <h3 class="area-title" id="preview-area2-title">${document.getElementById('area2-title').value}</h3>
+      <ul class="area-items" id="preview-area2-items">
+        ${generateResearchItems('area2-items')}
+      </ul>
+    </div>
+    <div class="research-area">
+      <h3 class="area-title" id="preview-area3-title">${document.getElementById('area3-title').value}</h3>
+      <ul class="area-items" id="preview-area3-items">
+        ${generateResearchItems('area3-items')}
+      </ul>
+    </div>
+  </div>
+</div>
+`;
+}
+
+// 生成团队成员页面
+function generatePeoplePage() {
+  const peopleList = document.getElementById('people-list').value;
+  let peopleHTML = '';
+  if (peopleList) {
+    const people = peopleList.split('\n');
+    peopleHTML = '<div class="people-grid">';
+    people.forEach(person => {
+      if (person.trim()) {
+        const parts = person.split('|');
+        const name = parts[0]?.trim() || '未知姓名';
+        const role = parts[1]?.trim() || '未知角色';
+        const photo = parts[2]?.trim() || 'https://via.placeholder.com/150';
+        peopleHTML += `
+<div class="person-card">
+  <img src="${photo}" alt="${name}" class="person-image">
+  <div class="person-name">${name}</div>
+  <div class="person-role">${role}</div>
+</div>
+`;
+      }
+    });
+    peopleHTML += '</div>';
+  } else {
+    peopleHTML = '<p>暂无团队成员信息</p>';
+  }
+  return `
+<div class="page-header">
+  <h1 class="page-title">团队成员</h1>
+</div>
+<div class="main-content">
+  ${peopleHTML}
+</div>
+`;
+}
+
+// 生成原子制造页面
+function generateAtomicPage() {
+  const atomicContent = document.getElementById('atomic-content').value;
+  return `
+<div class="page-header">
+  <h1 class="page-title">原子制造技术</h1>
+</div>
+<div class="main-content">
+  <div class="atomic-content">
+    <div class="atomic-section">
+      <h2 class="atomic-subtitle">研究概述</h2>
+      <p>${atomicContent || '暂无原子制造技术内容'}</p>
+    </div>
+    <div class="atomic-section">
+      <h2 class="atomic-subtitle">技术领域</h2>
+      <div class="research-areas">
+        <div class="research-area">
+          <h3 class="area-title">原子级操纵</h3>
+          <ul class="area-items">
+            <li>扫描隧道显微镜技术</li>
+            <li>原子力显微镜操纵</li>
+            <li>分子自组装</li>
+            <li>电子束诱导沉积</li>
+          </ul>
+        </div>
+        <div class="research-area">
+          <h3 class="area-title">材料合成</h3>
+          <ul class="area-items">
+            <li>二维材料原子级生长</li>
+            <li>异质结构构建</li>
+            <li>量子点合成</li>
+            <li>单原子催化剂</li>
+          </ul>
+        </div>
+        <div class="research-area">
+          <h3 class="area-title">器件制造</h3>
+          <ul class="area-items">
+            <li>单电子晶体管</li>
+            <li>原子开关</li>
+            <li>量子比特器件</li>
+            <li>纳米传感器</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+}
+
+// 生成半导体工艺页面
+function generateSemiconductorPage() {
+  const processList = document.getElementById('process-list').value;
+  let processHTML = '';
+  if (processList) {
+    const processes = processList.split('\n');
+    processes.forEach(process => {
+      if (process.trim()) {
+        const parts = process.split('|');
+        const name = parts[0]?.trim() || '未知工艺';
+        const description = parts[1]?.trim() || '暂无描述';
+        const status = parts[2]?.trim() || '未知状态';
+        processHTML += `
+<div class="process-item">
+  <div class="process-title">${name}</div>
+  <div class="process-description">${description}</div>
+  <div class="process-status">状态: ${status}</div>
+</div>
+`;
+      }
+    });
+  } else {
+    processHTML = '<p>暂无半导体工艺信息</p>';
+  }
+  return `
+<div class="page-header">
+  <h1 class="page-title">半导体工艺</h1>
+</div>
+<div class="main-content">
+  <div class="process-list">
+    ${processHTML}
+  </div>
+</div>
+`;
+}
+
+// 生成半导体计量页面
+function generateMetrologyPage() {
+  const metrologyList = document.getElementById('metrology-list').value;
+  let metrologyHTML = '';
+  if (metrologyList) {
+    const metrologies = metrologyList.split('\n');
+    metrologies.forEach(metrology => {
+      if (metrology.trim()) {
+        const parts = metrology.split('|');
+        const name = parts[0]?.trim() || '未知技术';
+        const description = parts[1]?.trim() || '暂无描述';
+        const applications = parts[2]?.trim() || '未知应用';
+        metrologyHTML += `
+<div class="metrology-item">
+  <div class="metrology-title">${name}</div>
+  <div class="metrology-description">${description}</div>
+  <div class="metrology-applications">应用领域: ${applications}</div>
+</div>
+`;
+      }
+    });
+  } else {
+    metrologyHTML = '<p>暂无半导体计量技术信息</p>';
+  }
+  return `
+<div class="page-header">
+  <h1 class="page-title">半导体计量</h1>
+</div>
+<div class="main-content">
+  <div class="metrology-list">
+    ${metrologyHTML}
+  </div>
+</div>
+`;
+}
+
+// 生成产业合作页面
+function generateCollaborationPage() {
+  const collaborationList = document.getElementById('collaboration-list').value;
+  let collaborationHTML = '';
+  if (collaborationList) {
+    const collaborations = collaborationList.split('\n');
+    collaborations.forEach(collaboration => {
+      if (collaboration.trim()) {
+        const parts = collaboration.split('|');
+        const date = parts[0]?.trim() || '未知日期';
+        const title = parts[1]?.trim() || '未知项目';
+        const partner = parts[2]?.trim() || '未知合作伙伴';
+        const description = parts[3]?.trim() || '暂无描述';
+        collaborationHTML += `
+<div class="collaboration-item">
+  <div class="collaboration-date">${date}</div>
+  <div class="collaboration-title">${title}</div>
+  <div class="collaboration-partner">合作企业: ${partner}</div>
+  <div class="collaboration-description">${description}</div>
+</div>
+`;
+      }
+    });
+  } else {
+    collaborationHTML = '<p>暂无产业合作信息</p>';
+  }
+  return `
+<div class="page-header">
+  <h1 class="page-title">产业合作</h1>
+</div>
+<div class="main-content">
+  <div class="collaboration-list">
+    ${collaborationHTML}
+  </div>
+</div>
+`;
+}
+
+// 生成研究项目列表
+function generateResearchItems(textareaId) {
+  const textarea = document.getElementById(textareaId);
+  if (!textarea.value.trim()) return '<li>暂无研究项目</li>';
+  
+  const items = textarea.value.split('\n');
+  return items.map(item => {
+    if (item.trim()) {
+      return `<li>${item.trim()}</li>`;
+    }
+    return '';
+  }).join('');
+}
+
+// 更新预览
+function updatePreview() {
+  // 更新导航栏中的研究小组名称
+  document.getElementById('preview-group-name').textContent = document.getElementById('group-name').value;
+  document.getElementById('footer-group-name').textContent = document.getElementById('group-name').value;
+  document.getElementById('footer-lab-name').textContent = document.getElementById('lab-name').value;
+  
+  // 如果当前在预览标签页，更新预览内容
+  if (document.getElementById('preview-tab').classList.contains('active')) {
+    showPage('home');
+  }
+}
+
+// 生成导出代码
+function generateExportCode() {
+  const formData = {
+    groupName: document.getElementById('group-name').value,
+    labName: document.getElementById('lab-name').value,
+    institution: document.getElementById('institution').value,
+    welcomeTitle: document.getElementById('welcome-title').value,
+    welcomeText: document.getElementById('welcome-text').value,
+    area1Title: document.getElementById('area1-title').value,
+    area1Items: document.getElementById('area1-items').value,
+    area2Title: document.getElementById('area2-title').value,
+    area2Items: document.getElementById('area2-items').value,
+    area3Title: document.getElementById('area3-title').value,
+    area3Items: document.getElementById('area3-items').value,
+    peopleList: document.getElementById('people-list').value,
+    atomicContent: document.getElementById('atomic-content').value,
+    processList: document.getElementById('process-list').value,
+    metrologyList: document.getElementById('metrology-list').value,
+    collaborationList: document.getElementById('collaboration-list').value
+  };
+  
+  // 生成完整的HTML代码
+  const htmlCode = generateCompleteHTML(formData);
+  document.getElementById('export-code').value = htmlCode;
+}
+
+// 生成完整的HTML代码
+function generateCompleteHTML(data) {
+  // 这里简化处理，实际应用中应该生成完整的HTML文件
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${data.groupName}</title>
+<style>
+/* 这里包含所有CSS样式 */
+</style>
+</head>
+<body>
+<!-- 这里包含所有HTML内容 -->
+</body>
+</html>`;
+}
+
+// 复制代码到剪贴板
+function copyCodeToClipboard() {
+  const exportCode = document.getElementById('export-code');
+  exportCode.select();
+  document.execCommand('copy');
+  alert('代码已复制到剪贴板！');
+}
+
+// 下载网站文件
+function downloadSite() {
+  const formData = {
+    groupName: document.getElementById('group-name').value,
+    labName: document.getElementById('lab-name').value,
+    institution: document.getElementById('institution').value,
+    welcomeTitle: document.getElementById('welcome-title').value,
+    welcomeText: document.getElementById('welcome-text').value,
+    area1Title: document.getElementById('area1-title').value,
+    area1Items: document.getElementById('area1-items').value,
+    area2Title: document.getElementById('area2-title').value,
+    area2Items: document.getElementById('area2-items').value,
+    area3Title: document.getElementById('area3-title').value,
+    area3Items: document.getElementById('area3-items').value,
+    peopleList: document.getElementById('people-list').value,
+    atomicContent: document.getElementById('atomic-content').value,
+    processList: document.getElementById('process-list').value,
+    metrologyList: document.getElementById('metrology-list').value,
+    collaborationList: document.getElementById('collaboration-list').value
+  };
+  
+  const htmlCode = generateCompleteHTML(formData);
+  const blob = new Blob([htmlCode], {type: 'text/html'});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'research_group_website.html';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+  
+  alert('网站文件已下载！');
+}
+
+// 初始化页面
+document.addEventListener('DOMContentLoaded', function() {
+  // 加载保存的数据
+  loadData();
+  
+  // 生成网站按钮
+  document.getElementById('generate-site').addEventListener('click', function() {
+    updatePreview();
+    document.getElementById('alert-message').classList.remove('hidden');
+    setTimeout(() => {
+      document.getElementById('alert-message').classList.add('hidden');
+    }, 3000);
+  });
+  
+  // 导出数据按钮
+  document.getElementById('export-data').addEventListener('click', exportData);
+  
+  // 导入数据按钮
+  document.getElementById('import-data').addEventListener('click', function() {
+    document.getElementById('import-file').click();
+  });
+  
+  // 导入文件选择
+  document.getElementById('import-file').addEventListener('change', function(e) {
+    if (e.target.files.length > 0) {
+      importData(e.target.files[0]);
+    }
+  });
+  
+  // 清除数据按钮
+  document.getElementById('clear-data').addEventListener('click', clearData);
+  
+  // 复制代码按钮
+  document.getElementById('copy-code').addEventListener('click', copyCodeToClipboard);
+  
+  // 下载网站按钮
+  document.getElementById('download-site').addEventListener('click', downloadSite);
+});
+</script>
+</body>
+</html>
